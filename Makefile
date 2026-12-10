@@ -10,6 +10,7 @@ ldaplist: src/ldaplist.c
 check: ldaplist
 	./ldaplist -V
 	./ldaplist -? >/dev/null
+	./ldaplist --test-table | awk '{ p=""; for(i=1;i<=length($0);i++) if(substr($0,i,1)=="|") p=p " " i; if(NR==1) { expected=p; if(split(p,a," ")!=6) bad=1 } else if(p!=expected) bad=1 } END { exit(bad || NR!=3) }'
 install: ldaplist
 	install -D -m 0755 ldaplist $(DESTDIR)$(PREFIX)/bin/ldaplist
 	install -D -m 0644 man/ldaplist.1 $(DESTDIR)$(PREFIX)/share/man/man1/ldaplist.1
