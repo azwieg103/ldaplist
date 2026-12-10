@@ -156,12 +156,12 @@ static char *attr(LDAP *ld,LDAPMessage *e,const char *a){
 static size_t people_widths[5]={12,16,20,32,16};
 static void table_cells(const char *const v[5],int separator){
  for(int i=0;i<5;i++){
-  putchar('|');
+  putchar(separator?'+':'|');
   if(separator){
    for(size_t j=0;j<people_widths[i]+2;j++)putchar('-');
   }else printf(" %-*s ",(int)people_widths[i],v[i]);
  }
- puts("|");
+ puts(separator?"+":"|");
 }
 static void table_header(void){
  const char *names[]={"uid","firstname","lastname","mail","mobile"};
