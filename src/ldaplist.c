@@ -154,21 +154,24 @@ static char *attr(LDAP *ld,LDAPMessage *e,const char *a){
  if(!*s&&!strcasecmp(a,"uid")){free(s);v=ldap_get_values_len(ld,e,"sAMAccountName");s=(v&&v[0])?strndup(v[0]->bv_val,v[0]->bv_len):strdup("");if(v)ldap_value_free_len(v);}return s;
 }
 static size_t people_widths[5]={12,16,20,32,16};
-static void table_header(void){
- const char *names[]={"uid","firstname","lastname","mail","mobile"};
- for(int i=0;i<5;i++)if(people_widths[i]<strlen(names[i]))people_widths[i]=strlen(names[i]);
- for(int i=0;i<5;i++)printf("| %-*s ",(int)people_widths[i],names[i]);
- puts("|");
+static void table_cells(const char *const v[5],int separator){
  for(int i=0;i<5;i++){
   putchar('|');
-  for(size_t j=0;j<people_widths[i]+2;j++)putchar('-');
+  if(separator){
+   for(size_t j=0;j<people_widths[i]+2;j++)putchar('-');
+  }else printf(" %-*s ",(int)people_widths[i],v[i]);
  }
  puts("|");
 }
+static void table_header(void){
+ const char *names[]={"uid","firstname","lastname","mail","mobile"};
+ for(int i=0;i<5;i++)if(people_widths[i]<strlen(names[i]))people_widths[i]=strlen(names[i]);
+ table_cells(names,0);
+ table_cells(NULL,1);
+}
 static void table_row(const char *uid,const char *gn,const char *sn,const char *mail,const char *mob){
  const char *v[]={uid,gn,sn,mail,mob};
- for(int i=0;i<5;i++)printf("| %-*s ",(int)people_widths[i],v[i]);
- puts("|");
+ table_cells(v,0);
 }
 static void table_header_kind(int kind){
  if(kind==1)puts("| name                     | users                        | hosts                        | commands                                  |");
@@ -250,6 +253,12 @@ static void esc_filter(const char *in,char *out,size_t n){
  size_t j=0;for(size_t i=0;in[i]&&j+4<n;i++){unsigned char c=(unsigned char)in[i];if(c=='*'||c=='('||c==')'||c=='\\'||c==0){int z=snprintf(out+j,n-j,"\\%02x",c);if(z<0)break;j+=(size_t)z;}else out[j++]=(char)c;}out[j]=0;
 }
 int main(int argc,char **argv){
+ if(argc==2&&!strcmp(argv[1],"--test-table")){
+  people_widths[3]=48;
+  table_header();
+  table_row("sample","First","Last","sample@example.com","");
+  return 0;
+ }
  Opt o={.port=389,.auth="kerberos"};int c,auth_explicit=0,prompt_pw=0,pw_owned=0;
  while((c=getopt(argc,argv,"dlvh:M:N:a:P:D:w:Wj:tpsguyV?"))!=-1)switch(c){
  case 'd':o.debug=1;break;case 'l':o.long_output=1;break;case 'v':o.verbose=1;break;case 'h':o.host=optarg;break;case 'M':o.domain=optarg;break;case 'N':o.profile=optarg;break;case 'a':o.auth=optarg;auth_explicit=1;break;case 'P':o.cert=optarg;break;case 'D':o.dn=optarg;break;case 'w':o.pw=optarg;break;case 'W':prompt_pw=1;break;case 'j':o.pwfile=optarg;break;case 't':o.table=1;break;case 'p':o.p=1;break;case 's':o.s=1;break;case 'g':o.g=1;break;case 'u':o.u=1;break;case 'y':o.y=1;break;case 'V':puts("ldaplist " VERSION);return 0;default:usage(c=='?'?stdout:stderr);return c=='?'?0:2;}
