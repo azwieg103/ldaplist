@@ -156,12 +156,16 @@ static char *attr(LDAP *ld,LDAPMessage *e,const char *a){
 static size_t people_widths[5]={12,16,20,32,16};
 static void table_cells(const char *const v[5],int separator){
  for(int i=0;i<5;i++){
-  putchar(separator?'+':'|');
+  int width=(int)people_widths[i];
   if(separator){
-   for(size_t j=0;j<people_widths[i]+2;j++)putchar('-');
-  }else printf(" %-*s ",(int)people_widths[i],v[i]);
+   /* Match the exact padding and delimiter positions of ordinary cells.
+    * Spaces also prevent terminal shaping across cell boundaries. */
+   printf("| ");
+   for(int j=0;j<width;j++)putchar('-');
+   putchar(' ');
+  }else printf("| %-*s ",width,v[i]);
  }
- puts(separator?"+":"|");
+ puts("|");
 }
 static void table_header(void){
  const char *names[]={"uid","firstname","lastname","mail","mobile"};
